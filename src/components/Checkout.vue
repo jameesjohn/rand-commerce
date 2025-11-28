@@ -12,6 +12,7 @@ const loading = ref(false)
 
 // REPLACE WITH YOUR PUBLIC KEY
 const publicKey = 'pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+const apexPublicKey = 'pk_qsfrw9pfslcylrijmwqxxjteh191tfrv'
 
 const formatPrice = (price) => {
   return '₦' + price.toLocaleString()
@@ -42,6 +43,26 @@ const payWithPaystack = () => {
     }
   })
 }
+
+const payWithApex = () => {
+  ApexPay.invoice({
+    publicKey: apexPublicKey,
+    amount: cartStore.totalPrice,
+    email: email.value,
+    paymentOptions: ['crypto'],
+    asset: 'ngn',
+    onSuccess: (transaction) => {
+      console.log(transaction)
+      loading.value = false
+      cartStore.clearCart()
+      router.push('/success')
+    },
+    onCancel: () => {
+      loading.value = false
+      alert('Transaction was cancelled')
+    }
+  })
+}
 </script>
 
 <template>
@@ -49,7 +70,7 @@ const payWithPaystack = () => {
     <h1>Checkout</h1>
 
     <div class="checkout-container">
-      <div class="checkout-form">
+      <form @submit.prevent="payWithApex" class="checkout-form">
         <h2>Contact Information</h2>
         <div class="form-group">
           <label for="email">Email Address</label>
@@ -63,13 +84,13 @@ const payWithPaystack = () => {
         </div>
 
         <button
-          @click="payWithPaystack"
+          type="submit"
           :disabled="loading || cartStore.items.length === 0"
           class="pay-btn"
         >
           {{ loading ? 'Processing...' : `Pay ${formatPrice(cartStore.totalPrice)}` }}
         </button>
-      </div>
+      </form>
 
       <div class="order-summary">
         <h2>Order Summary</h2>
